@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PRISM — Image Gallery</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- ===== HEADER ===== -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-mark">◈</span>
+        <span class="logo-text">PRISM</span>
+        <span class="logo-sub">Gallery</span>
+      </div>
+
+      <div class="search-wrap">
+        <span class="search-icon">⌕</span>
+        <input type="text" id="searchInput" placeholder="Search titles, tags…" autocomplete="off" spellcheck="false" />
+        <button class="search-clear" id="searchClear" aria-label="Clear search">✕</button>
+      </div>
+
+      <div class="header-actions">
+        <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+          <span class="theme-icon">◑</span>
+        </button>
+        <button class="upload-btn" id="uploadBtn">+ Upload</button>
+      </div>
+    </div>
+
+    <!-- Category filter bar -->
+    <div class="filter-bar">
+      <div class="filter-bar-inner">
+        <div class="category-filters" id="categoryFilters">
+          <button class="cat-btn active" data-cat="All">All</button>
+          <button class="cat-btn" data-cat="Nature">Nature</button>
+          <button class="cat-btn" data-cat="Animals">Animals</button>
+          <button class="cat-btn" data-cat="Tech">Tech</button>
+          <button class="cat-btn" data-cat="People">People</button>
+          <button class="cat-btn" data-cat="Architecture">Architecture</button>
+          <button class="cat-btn" data-cat="Abstract">Abstract</button>
+        </div>
+
+        <div class="sort-wrap">
+          <label class="sort-label">Sort</label>
+          <select id="sortSelect">
+            <option value="default">Default</option>
+            <option value="name">Name A–Z</option>
+            <option value="date">Newest First</option>
+            <option value="popularity">Most Viewed</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===== LAYOUT ===== -->
+  <div class="layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-section">
+        <h3 class="sidebar-heading">Tags</h3>
+        <div class="tag-cloud" id="tagCloud"></div>
+      </div>
+
+      <div class="sidebar-section">
+        <h3 class="sidebar-heading">Visual Filters</h3>
+        <div class="css-filters">
+          <label class="filter-row">
+            <input type="checkbox" id="filterGrayscale" />
+            <span>Grayscale</span>
+          </label>
+          <label class="filter-row">
+            <input type="checkbox" id="filterSepia" />
+            <span>Sepia</span>
+          </label>
+          <div class="slider-row">
+            <span>Brightness</span>
+            <input type="range" id="filterBrightness" min="50" max="150" value="100" />
+            <span class="slider-val" id="brightnessVal">100%</span>
+          </div>
+          <div class="slider-row">
+            <span>Contrast</span>
+            <input type="range" id="filterContrast" min="50" max="150" value="100" />
+            <span class="slider-val" id="contrastVal">100%</span>
+          </div>
+          <button class="reset-filters-btn" id="resetFilters">Reset Filters</button>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <h3 class="sidebar-heading">Stats</h3>
+        <div class="stats-box" id="statsBox">
+          <div class="stat-item"><span class="stat-val" id="statTotal">0</span><span class="stat-lbl">Total</span></div>
+          <div class="stat-item"><span class="stat-val" id="statShown">0</span><span class="stat-lbl">Shown</span></div>
+          <div class="stat-item"><span class="stat-val" id="statViews">0</span><span class="stat-lbl">Views</span></div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main gallery area -->
+    <main class="main-content">
+      <div class="results-bar">
+        <span class="results-text" id="resultsText">Loading…</span>
+        <div class="active-filters" id="activeFilters"></div>
+        <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar">⊞ Filters</button>
+      </div>
+
+      <div class="gallery-grid" id="galleryGrid"></div>
+
+      <!-- Infinite scroll sentinel -->
+      <div class="scroll-sentinel" id="scrollSentinel"></div>
+
+      <!-- Empty state -->
+      <div class="empty-state" id="emptyState" style="display:none">
+        <div class="empty-icon">◎</div>
+        <p class="empty-title">No images found</p>
+        <p class="empty-sub">Try adjusting your filters or search terms.</p>
+        <button class="reset-all-btn" id="resetAll">Reset Everything</button>
+      </div>
+    </main>
+  </div>
+
+  <!-- ===== LIGHTBOX ===== -->
+  <div class="lightbox" id="lightbox" aria-modal="true" role="dialog">
+    <div class="lightbox-backdrop" id="lightboxBackdrop"></div>
+    <div class="lightbox-inner">
+      <button class="lb-btn lb-close" id="lbClose" aria-label="Close">✕</button>
+      <button class="lb-btn lb-prev" id="lbPrev" aria-label="Previous">‹</button>
+      <button class="lb-btn lb-next" id="lbNext" aria-label="Next">›</button>
+      <div class="lb-media">
+        <img src="" alt="" id="lbImage" />
+        <div class="lb-trending" id="lbTrending" style="display:none">🔥 Trending</div>
+      </div>
+      <div class="lb-info">
+        <h2 class="lb-title" id="lbTitle"></h2>
+        <div class="lb-meta">
+          <span class="lb-cat" id="lbCat"></span>
+          <span class="lb-date" id="lbDate"></span>
+          <span class="lb-views" id="lbViews"></span>
+        </div>
+        <div class="lb-tags" id="lbTags"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== DRAG & DROP UPLOAD AREA ===== -->
+  <div class="upload-modal" id="uploadModal">
+    <div class="upload-backdrop" id="uploadBackdrop"></div>
+    <div class="upload-inner">
+      <button class="upload-close" id="uploadClose">✕</button>
+      <h2 class="upload-title">Add Image</h2>
+      <div class="dropzone" id="dropzone">
+        <div class="drop-icon">⤓</div>
+        <p>Drag & drop an image here</p>
+        <p class="drop-sub">or</p>
+        <input type="file" id="fileInput" accept="image/*" hidden />
+        <button class="browse-btn" id="browseBtnTrigger">Browse File</button>
+      </div>
+      <div class="upload-form">
+        <input type="text" id="newTitle" placeholder="Image title…" />
+        <select id="newCategory">
+          <option value="Nature">Nature</option>
+          <option value="Animals">Animals</option>
+          <option value="Tech">Tech</option>
+          <option value="People">People</option>
+          <option value="Architecture">Architecture</option>
+          <option value="Abstract">Abstract</option>
+        </select>
+        <input type="text" id="newTags" placeholder="Tags (comma separated)…" />
+        <button class="confirm-upload-btn" id="confirmUpload">Add to Gallery</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
